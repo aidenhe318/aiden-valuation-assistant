@@ -15,9 +15,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Font, PatternFill
 
 from config_loader import REPO_ROOT, SuiteConfig, load_config
+from excel_style import apply_compact_centered_style
 from lease_returns import adjusted_lease_debt_terms
 
 DEFAULT_INPUT_PATH = REPO_ROOT / "data" / "airline_credit_inputs.csv"
@@ -135,19 +136,10 @@ def write_credit_report(comparison: pd.DataFrame, output_path: str | Path) -> Pa
         comparison.to_excel(writer, sheet_name="Credit Scores", index=False)
         methodology.to_excel(writer, sheet_name="Methodology", index=False)
         for worksheet in writer.book.worksheets:
-            worksheet.freeze_panes = "A2"
-            worksheet.auto_filter.ref = worksheet.dimensions
-            worksheet.sheet_view.showGridLines = False
             for cell in worksheet[1]:
                 cell.font = Font(bold=True, color="FFFFFF")
                 cell.fill = PatternFill("solid", fgColor="1F4E78")
-            for column in worksheet.columns:
-                letter = column[0].column_letter
-                width = max(len(str(cell.value or "")) for cell in column) + 2
-                worksheet.column_dimensions[letter].width = min(max(width, 12), 80)
-        for row in writer.book["Methodology"].iter_rows(min_row=2):
-            for cell in row:
-                cell.alignment = Alignment(wrap_text=True, vertical="top")
+            apply_compact_centered_style(worksheet, header_rows=(1,))
     return path
 
 

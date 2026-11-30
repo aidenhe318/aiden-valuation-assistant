@@ -33,7 +33,7 @@ python src/airline_credit.py    # 航司信用评分与 LTV/LRF 调整
 python src/engine_maintenance_valuation.py --config config/trent772b_two_engines.yaml
 ```
 
-最后一项生成双发维护状态估值示例：当前 CMV、货机 run-out、残值和半寿恢复预算。公式与使用边界见 [`v2/docs/发动机维护状态估值.md`](v2/docs/发动机维护状态估值.md)。
+最后一项生成双发维护状态估值示例：当前 CMV、货机 run-out、残值和半寿恢复预算。公式与使用边界见 [`v2/docs/发动机维护状态估值.md`](v2/docs/发动机维护状态估值.md)。Excel 报告统一遵循 [`v2/docs/Excel表格输出规范.md`](v2/docs/Excel表格输出规范.md)：紧凑行高、内容适配列宽、水平及垂直居中、自动换行，默认无冻结和无筛选。
 
 WorkBuddy 用户直接上传 `v2/` 目录（或以 `v2/` 打包的 ZIP）安装技能，详见 [`v2/START_HERE.md`](v2/START_HERE.md) 与随包教程。
 

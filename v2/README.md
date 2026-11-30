@@ -12,7 +12,7 @@
 | `src/airline_credit.py` | 五家航司信用评分、锚点校验与 LTV／LRF 信用调整 |
 | `src/engine_maintenance_valuation.py` | 单台发动机维护状态 CMV、货机 run-out、残值、半寿恢复预算和 Excel 报告 |
 
-模型规格和校验口径见 `MODEL_SPEC.md`，技能执行规则见 `SKILL.md`，维护状态估值公式与边界见 `docs/发动机维护状态估值.md`。
+模型规格和校验口径见 `MODEL_SPEC.md`，技能执行规则见 `SKILL.md`，维护状态估值公式与边界见 `docs/发动机维护状态估值.md`。全部 Excel 测算和报告遵循 [`docs/Excel表格输出规范.md`](docs/Excel表格输出规范.md)，统一格式实现为 `src/excel_style.py`。
 
 ## WorkBuddy 最简安装
 

@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Sequence
 
 from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from config_loader import (
@@ -35,6 +35,7 @@ from config_loader import (
     validate_engine_unit,
 )
 from engine_residual import PARTOUT_FLOOR_FRACTION
+from excel_style import apply_compact_centered_style
 
 
 @dataclass(frozen=True)
@@ -152,13 +153,12 @@ def calculate_engine_valuation(
 
 
 def _style_sheet(sheet, widths: tuple[float, ...]) -> None:
-    sheet.freeze_panes = "A4"
     for cell in sheet[3]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="1F4E78")
-        cell.alignment = Alignment(horizontal="center")
     for index, width in enumerate(widths, start=1):
         sheet.column_dimensions[get_column_letter(index)].width = width
+    apply_compact_centered_style(sheet, title_rows=(1,), header_rows=(3,))
 
 
 def write_excel_report(
@@ -242,8 +242,6 @@ def write_excel_report(
     for row in input_rows:
         inputs.append(list(row))
     _style_sheet(inputs, (36, 52, 50))
-    inputs.freeze_panes = "A4"
-    inputs.auto_filter.ref = f"A3:C{inputs.max_row}"
 
     workbook.save(output)
     return output

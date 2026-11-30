@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from openpyxl import load_workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
@@ -76,3 +77,14 @@ class TestAirlineCredit:
         assert methodology.apply(
             lambda column: column.str.contains("github.com/antoinejrnc", regex=False)
         ).any().any()
+        workbook = load_workbook(output_path)
+        for sheet in workbook.worksheets:
+            assert sheet.freeze_panes is None
+            assert sheet.auto_filter.ref is None
+            assert sheet.row_dimensions[1].height == 18.5
+            for row in sheet.iter_rows():
+                for cell in row:
+                    if cell.value is not None:
+                        assert cell.alignment.horizontal == "center"
+                        assert cell.alignment.vertical == "center"
+                        assert cell.alignment.wrap_text is True

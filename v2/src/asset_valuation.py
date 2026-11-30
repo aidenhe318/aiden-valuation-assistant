@@ -20,10 +20,11 @@ from typing import Sequence
 
 import numpy as np
 import pandas as pd
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Font, PatternFill
 
 from config_loader import REPO_ROOT, SuiteConfig, load_config
 from engine_residual import engine_value_single, residual_curve
+from excel_style import apply_compact_centered_style
 from lease_returns import monthly_rent_schedule
 
 
@@ -328,25 +329,10 @@ def write_valuation_report(
         )
 
         for worksheet in writer.book.worksheets:
-            worksheet.freeze_panes = "A2"
-            worksheet.auto_filter.ref = worksheet.dimensions
-            worksheet.sheet_view.showGridLines = False
             for cell in worksheet[1]:
                 cell.font = Font(bold=True, color="FFFFFF")
                 cell.fill = PatternFill("solid", fgColor="1F4E78")
-                cell.alignment = Alignment(vertical="center")
-            for column in worksheet.columns:
-                letter = column[0].column_letter
-                width = max(len(str(cell.value or "")) for cell in column) + 2
-                worksheet.column_dimensions[letter].width = min(max(width, 12), 60)
-
-        assumptions = writer.book["Assumptions"]
-        for row in assumptions.iter_rows(min_row=2):
-            for cell in row:
-                cell.alignment = Alignment(vertical="top", wrap_text=True)
-        assumptions.column_dimensions["A"].width = 52
-        assumptions.column_dimensions["B"].width = 60
-        assumptions.column_dimensions["C"].width = 45
+            apply_compact_centered_style(worksheet, header_rows=(1,))
 
         for sheet_name in ("Valuation", "Sensitivity", "Monthly Detail"):
             worksheet = writer.book[sheet_name]

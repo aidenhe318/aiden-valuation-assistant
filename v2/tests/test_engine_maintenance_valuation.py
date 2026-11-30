@@ -174,3 +174,17 @@ def test_excel_report_generated(suite_cfg, results, tmp_path):
     summary = workbook["Summary"]
     assert summary["B4"].value == pytest.approx(8_366_920)
     assert summary["C4"].value == pytest.approx(7_344_180)
+    assert summary.row_dimensions[1].height == 24.5
+    assert summary.row_dimensions[3].height == 18.5
+    assert summary["A4"].font.name == "Microsoft YaHei"
+    assert summary["A4"].font.size == 10
+    assert summary["A3"].font.size == 11
+    for sheet in workbook.worksheets:
+        assert sheet.freeze_panes is None
+        assert sheet.auto_filter.ref is None
+        for row in sheet.iter_rows():
+            for cell in row:
+                if cell.value is not None:
+                    assert cell.alignment.horizontal == "center"
+                    assert cell.alignment.vertical == "center"
+                    assert cell.alignment.wrap_text is True

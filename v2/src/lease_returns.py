@@ -24,6 +24,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 from config_loader import REPO_ROOT, SuiteConfig, load_config
 from engine_residual import residual_curve
+from excel_style import apply_compact_centered_style
 
 # sculpted 摊还的目标偿债覆盖率；对应 MODEL_SPEC §4 校验基准 #2
 DEFAULT_TARGET_DSCR = 1.15
@@ -394,6 +395,11 @@ def write_returns_report(
             )
         if cfg is not None:
             _write_dashboard(writer, summary, cfg, irr_explanation)
+        for worksheet in writer.book.worksheets:
+            if worksheet.title == "Dashboard":
+                apply_compact_centered_style(worksheet, title_rows=(1,), header_rows=(3,))
+            else:
+                apply_compact_centered_style(worksheet, header_rows=(1,))
     return path
 
 
