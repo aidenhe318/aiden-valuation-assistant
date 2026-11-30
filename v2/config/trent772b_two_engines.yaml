@@ -1,0 +1,92 @@
+# Trent 772B-60 双发维护状态估值示例，估值日 2026-11-30。
+# 本模块只读取 engine_maintenance_valuation 和 engine_units。
+# 其余 asset/engines/lease/debt 等字段是现有 load_config() 要求的兼容骨架，
+# 不参与本模块计算，也不代表 Trent 772B-60 的整机、租约或债务假设。
+
+asset:
+  type: compatibility_only
+  year_of_manufacture: 2016
+  purchase_price_usd: 51_000_000
+  current_market_value_usd: 24_000_000
+  fh_per_fc: 2.0
+  monthly_utilization_fc: 250
+
+engines:
+  model: compatibility_only
+  count: 2
+  half_life_value_each_usd: 5_000_000
+  current_cycles: 18_000
+  llps:
+    - {group: Fan_LPC, limit_cycles: 30000, shipset_share: 0.30}
+    - {group: HPC_HPT, limit_cycles: 20000, shipset_share: 0.45}
+    - {group: LPT, limit_cycles: 25000, shipset_share: 0.25}
+  llp_shipset_cost_usd: 3_900_000
+  shop_visit_cost_usd: 1_300_000
+  first_shop_visit_cycles: 14000
+  llp_replacement_threshold_cycles: 500
+  engine_premium_switch: false
+
+lease:
+  term_months: 96
+  lease_rate_factor: 0.0095
+  escalation_pct: 0.0
+  pricing_base_usd: 24_000_000
+
+debt:
+  ltv: 0.70
+  interest_rate_annual: 0.060
+  amortization: monthly_12yr
+
+residual_value_curve:
+  year_15: 0.40
+  year_20: 0.32
+  year_25: 0.15
+
+wacc:
+  rf: 0.04
+  erp: 0.055
+  beta: 1.2
+  kd: 0.06
+  tax: 0.21
+  target_d_e: 2.0
+
+scenarios:
+  base: {fuel_pct: 0.00, demand_pct: 0.00, margin_comp: 0.000}
+
+lessee_credit:
+  score: 66.5
+  ltv_cap_low_score: 0.60
+  lrf_spread_low_score_bp: 10
+
+output:
+  dir: outputs
+
+# ── 以下为本模块实际输入，金额均为 USD/台 ──
+engine_maintenance_valuation:
+  model: Trent 772B-60
+  valuation_date: 2026-11-30
+  half_life_value_usd: 11_000_000
+  performance_restoration_interval_fh: 25_000
+  performance_restoration_half_life_fh: 12_500
+  average_llp_life_fc: 10_000
+  llp_half_life_fc: 5_000
+  performance_restoration_cost_usd: {low: 3_000_000, base: 5_000_000, high: 5_000_000}
+  llp_shipset_cost_usd: {low: 8_000_000, base: 10_000_000, high: 12_000_000}
+  freighter_annual_utilization_fh: {low: 1_500, base: 2_050, high: 3_000}
+  fh_per_fc: 2.8
+  # 仅用于报价校准提示，不直接参与 CMV 计算。
+  fresh_overhaul_reference_usd: {low: 17_000_000, high: 20_000_000}
+
+engine_units:
+  - engine_id: Engine 1
+    tsn_fh: 42_850.2
+    csn_fc: 9_194
+    shop_visit_fh: 14_355.4
+    shop_visit_fc: 3_262
+    llp_remaining_fc: 2_738
+  - engine_id: Engine 2
+    tsn_fh: 40_976.5
+    csn_fc: 9_802
+    shop_visit_fh: 14_364.1
+    shop_visit_fc: 4_283
+    llp_remaining_fc: 1_717

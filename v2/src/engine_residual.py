@@ -26,6 +26,9 @@ from config_loader import REPO_ROOT, SuiteConfig, load_config
 # 来源：SimpleFlying/avi-go 2026 行情报道；默认关闭，仅作情景分析（MODEL_SPEC §6.3）
 ENGINE_PREMIUM_MULTIPLIER = 2.0
 
+# 老龄发动机拆件价值地板，占半寿市场价值比例；供残值与维护状态估值共用。
+PARTOUT_FLOOR_FRACTION = 0.12
+
 
 def airframe_value(airframe_value_today: float, years_from_now: np.ndarray,
                    anchors: list[tuple[float, float]]) -> np.ndarray:
@@ -84,7 +87,7 @@ def engine_value_single(cycles: float, cfg_engines, scenario_demand_pct: float,
     v *= (1.0 + scenario_demand_pct)
     if premium_switch:
         v *= ENGINE_PREMIUM_MULTIPLIER
-    return max(v, base * 0.12)
+    return max(v, base * PARTOUT_FLOOR_FRACTION)
 
 
 def _log_linear_curve(ages: np.ndarray, anchor_ages: list[float],

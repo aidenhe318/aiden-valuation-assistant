@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -128,6 +129,36 @@ class OutputConfig:
 
 
 @dataclass
+class EngineUnitConfig:
+    """单台发动机的履历与维护状态。"""
+
+    engine_id: str
+    tsn_fh: float
+    csn_fc: float
+    shop_visit_fh: float
+    shop_visit_fc: float
+    llp_remaining_fc: float
+
+
+@dataclass
+class MaintenanceValuationConfig:
+    """维护状态调整估值假设；成本区间均含 low/base/high。"""
+
+    model: str
+    valuation_date: date
+    half_life_value_usd: float
+    performance_restoration_interval_fh: float
+    performance_restoration_half_life_fh: float
+    average_llp_life_fc: float
+    llp_half_life_fc: float
+    performance_restoration_cost_usd: dict[str, float]
+    llp_shipset_cost_usd: dict[str, float]
+    freighter_annual_utilization_fh: dict[str, float]
+    fh_per_fc: float
+    fresh_overhaul_reference_usd: dict[str, float] | None = None
+
+
+@dataclass
 class SuiteConfig:
     asset: AssetConfig
     engines: EnginesConfig
@@ -138,6 +169,8 @@ class SuiteConfig:
     scenarios: dict[str, Scenario]
     lessee_credit: LesseeCreditConfig
     output: OutputConfig = field(default_factory=OutputConfig)
+    engine_maintenance_valuation: MaintenanceValuationConfig | None = None
+    engine_units: list[EngineUnitConfig] = field(default_factory=list)
 
 
 # ── 校验 ────────────────────────────────────────────────────────
@@ -146,6 +179,53 @@ class SuiteConfig:
 def _check(cond: bool, msg: str) -> None:
     if not cond:
         raise ConfigError(msg)
+
+
+def validate_engine_unit(unit: EngineUnitConfig) -> None:
+    """校验单台发动机输入，供配置加载与独立计算共同使用。"""
+    _check(bool(unit.engine_id.strip()), "engine_units.engine_id 不能为空")
+    for field_name in ("tsn_fh", "csn_fc", "shop_visit_fh", "shop_visit_fc",
+                       "llp_remaining_fc"):
+        _check(getattr(unit, field_name) >= 0,
+               f"engine_units.{field_name} 不能为负")
+    _check(unit.tsn_fh >= unit.shop_visit_fh,
+           "engine_units.shop_visit_fh 不能大于 tsn_fh")
+    _check(unit.csn_fc >= unit.shop_visit_fc,
+           "engine_units.shop_visit_fc 不能大于 csn_fc")
+
+
+def _validate_cost_range(values: dict[str, float], name: str) -> None:
+    required = {"low", "base", "high"}
+    _check(isinstance(values, dict) and required.issubset(values),
+           f"{name} 必须包含 low/base/high")
+    _check(all(values[key] > 0 for key in required), f"{name} 必须为正")
+    _check(values["low"] <= values["base"] <= values["high"],
+           f"{name} 必须满足 low <= base <= high")
+
+
+def _validate_maintenance(cfg: MaintenanceValuationConfig) -> None:
+    _check(isinstance(cfg.valuation_date, date), "valuation_date 必须为日期")
+    _check(cfg.half_life_value_usd > 0, "half_life_value_usd 必须为正")
+    _check(cfg.performance_restoration_interval_fh > 0,
+           "performance_restoration_interval_fh 必须为正")
+    _check(0 < cfg.performance_restoration_half_life_fh
+           <= cfg.performance_restoration_interval_fh,
+           "performance_restoration_half_life_fh 超出有效范围")
+    _check(cfg.average_llp_life_fc > 0, "average_llp_life_fc 必须为正")
+    _check(0 < cfg.llp_half_life_fc <= cfg.average_llp_life_fc,
+           "llp_half_life_fc 超出有效范围")
+    _check(cfg.fh_per_fc > 0, "engine_maintenance_valuation.fh_per_fc 必须为正")
+    _validate_cost_range(cfg.performance_restoration_cost_usd,
+                         "performance_restoration_cost_usd")
+    _validate_cost_range(cfg.llp_shipset_cost_usd, "llp_shipset_cost_usd")
+    _validate_cost_range(cfg.freighter_annual_utilization_fh,
+                         "freighter_annual_utilization_fh")
+    if cfg.fresh_overhaul_reference_usd is not None:
+        values = cfg.fresh_overhaul_reference_usd
+        _check(isinstance(values, dict) and {"low", "high"}.issubset(values),
+               "fresh_overhaul_reference_usd 必须包含 low/high")
+        _check(0 < values["low"] <= values["high"],
+               "fresh_overhaul_reference_usd 区间无效")
 
 
 def _validate(cfg: SuiteConfig) -> None:
@@ -176,6 +256,15 @@ def _validate(cfg: SuiteConfig) -> None:
 
     _check(len(cfg.scenarios) >= 1 and "base" in cfg.scenarios,
            "scenarios 至少须包含 base")
+
+    _check(cfg.engine_maintenance_valuation is not None or not cfg.engine_units,
+           "提供 engine_units 时必须同时提供 engine_maintenance_valuation")
+    if cfg.engine_maintenance_valuation is not None:
+        _validate_maintenance(cfg.engine_maintenance_valuation)
+    for unit in cfg.engine_units:
+        validate_engine_unit(unit)
+    _check(len({unit.engine_id for unit in cfg.engine_units}) == len(cfg.engine_units),
+           "engine_units.engine_id 必须唯一")
 
 
 # ── 加载 ────────────────────────────────────────────────────────
@@ -208,10 +297,16 @@ def load_config(path: str | Path | None = None) -> SuiteConfig:
     scenarios = {name: Scenario(**s) for name, s in raw["scenarios"].items()}
     credit = LesseeCreditConfig(**raw["lessee_credit"])
     output = OutputConfig(**raw.get("output", {}))
+    maintenance_raw = raw.get("engine_maintenance_valuation")
+    maintenance = (MaintenanceValuationConfig(**maintenance_raw)
+                   if maintenance_raw is not None else None)
+    engine_units = [EngineUnitConfig(**unit) for unit in raw.get("engine_units", [])]
 
     cfg = SuiteConfig(asset=asset, engines=engines, lease=lease, debt=debt,
                       residual_value_curve=rv, wacc=wacc, scenarios=scenarios,
-                      lessee_credit=credit, output=output)
+                      lessee_credit=credit, output=output,
+                      engine_maintenance_valuation=maintenance,
+                      engine_units=engine_units)
     _validate(cfg)
     return cfg
 

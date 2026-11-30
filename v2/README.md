@@ -10,8 +10,9 @@
 | `src/lease_returns.py` | 租金、债务摊还、CFADS、DSCR、Equity IRR、MOIC 和收益报告 |
 | `src/asset_valuation.py` | 整机无杠杆 DCF、机体／发动机分摊、维护调整和敏感性矩阵 |
 | `src/airline_credit.py` | 五家航司信用评分、锚点校验与 LTV／LRF 信用调整 |
+| `src/engine_maintenance_valuation.py` | 单台发动机维护状态 CMV、货机 run-out、残值、半寿恢复预算和 Excel 报告 |
 
-模型规格和校验口径见 `MODEL_SPEC.md`，技能执行规则见 `SKILL.md`。
+模型规格和校验口径见 `MODEL_SPEC.md`，技能执行规则见 `SKILL.md`，维护状态估值公式与边界见 `docs/发动机维护状态估值.md`。
 
 ## WorkBuddy 最简安装
 
@@ -22,7 +23,7 @@
    python scripts/setup.py
    ```
 
-3. 脚本会在技能目录内创建 `.venv`、安装依赖并运行全量测试。当前基线为 **37 passed**。
+3. 脚本会在技能目录内创建 `.venv`、安装依赖并运行全量测试。当前基线为 **49 passed**。
 4. 新建对话，输入：`用 aiden估值助手运行完整测算`。
 
 更详细的两种安装方式、安装口令和故障排查见随包《aiden估值助手_WorkBuddy安装与使用教程.docx》及 `START_HERE.md`。
@@ -36,14 +37,16 @@ python src/engine_residual.py
 python src/lease_returns.py
 python src/asset_valuation.py
 python src/airline_credit.py
+python src/engine_maintenance_valuation.py --config config/trent772b_two_engines.yaml
 python -m pytest -q
 ```
 
-主要报告写入 `outputs/`。模型假设只从 `config/aircraft.yaml` 进入，航司信用输入使用 `data/airline_credit_inputs.csv`。
+主要报告写入 `outputs/`。模型假设只从 YAML 配置进入，航司信用输入使用 `data/airline_credit_inputs.csv`。Trent 示例中，维护状态模块只读取 `engine_maintenance_valuation` 和 `engine_units`，其他兼容骨架不参与该模块结果。
 
 ## 使用边界
 
-- 本地文件夹为唯一真相源，不需要 GitHub，不执行 `git push/pull`。
+- 本地文件夹为唯一真相源；未经用户明确授权，不执行 `git push/pull`。
 - 禁止在模型实现中硬编码绝对路径，禁止为命中目标结果反向调参。
 - 裸机市场价值与带租约 DCF 分开列示，不得重复相加。
+- 维护状态 CMV 不是实时成交报价；半寿恢复预算不是维修厂报价；首限 LLP run-out 不等于发动机物理报废。
 - 默认参数用于研究和区间级校准，不构成正式评估或投资建议。
