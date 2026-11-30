@@ -157,3 +157,45 @@ class TestScenarioReturns:
         sheets = pd.read_excel(output_path, sheet_name=None)
         assert "Summary" in sheets
         assert set(sheets) == {"Summary", "base", "downside", "severe"}
+
+
+
+class TestFinancingBenchmark:
+    def test_compares_total_debt_service_and_cumulative_difference(self):
+        """按相同期次比较本息合计，差额为我方减融资租赁公司。"""
+        from lease_returns import compare_financing_benchmark
+
+        schedule = build_debt_schedule(
+            principal=2_000.0,
+            interest_rate_annual=0.12,
+            term_months=2,
+            amortization="bullet",
+        )
+        result = compare_financing_benchmark(schedule, [25.0, 2_000.0])
+
+        assert result.index.tolist() == [1, 2]
+        assert result["our_debt_service"].tolist() == pytest.approx([20.0, 2_020.0])
+        assert result["lessor_debt_service"].tolist() == [25.0, 2_000.0]
+        assert result["difference_our_lessor"].tolist() == pytest.approx([-5.0, 20.0])
+        assert result["cumulative_difference"].tolist() == pytest.approx([-5.0, 15.0])
+
+    def test_rejects_mismatched_period_count(self):
+        from lease_returns import compare_financing_benchmark
+
+        schedule = build_debt_schedule(2_000.0, 0.12, 2, "bullet")
+        with pytest.raises(ValueError, match="期次一致"):
+            compare_financing_benchmark(schedule, [2_020.0])
+
+    def test_rejects_negative_benchmark_payment(self):
+        from lease_returns import compare_financing_benchmark
+
+        schedule = build_debt_schedule(2_000.0, 0.12, 2, "bullet")
+        with pytest.raises(ValueError, match="不能为负"):
+            compare_financing_benchmark(schedule, [-1.0, 2_020.0])
+
+    def test_rejects_non_finite_benchmark_payment(self):
+        from lease_returns import compare_financing_benchmark
+
+        schedule = build_debt_schedule(2_000.0, 0.12, 2, "bullet")
+        with pytest.raises(ValueError, match="有限"):
+            compare_financing_benchmark(schedule, [np.nan, 2_020.0])

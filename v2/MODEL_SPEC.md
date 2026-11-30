@@ -134,7 +134,8 @@ lessee_credit:
 3. 权益现金流 → 月度 XIRR、MOIC
 4. 信用调整：score < 60 → LTV 上限 60%、LRF +10bp
 5. 租金合理性校验：737-800 偏离 $150k–280k/月 自动警告
-- 输出：`outputs/returns_report.xlsx`
+6. 融资租赁还款基准：`compare_financing_benchmark()` 按相同期次比较双方本息合计与累计差额，包含期末尾款，不含手续费、印花税；日期不同则分列日期，不强行按日期匹配。方法与其他发动机复用边界见 `docs/融资租赁还款基准与逐期对比.md`
+- 输出：`outputs/returns_report.xlsx`；融资基准对比以 DataFrame 返回，可写入项目对比表
 
 ### 模块④ `src/engine_maintenance_valuation.py` ✅ 已实现
 

@@ -11,7 +11,7 @@ A valuation toolkit for aircraft and engine leasing: residual curves, lease retu
 
 **aiden估值助手**是一个本地优先的航空租赁估值模型套件。核心设计理念：**整机 = 机体 + 发动机**，两者价值行为根本不同（机体随龄单调贬值，发动机随 LLP 寿命件循环数阶梯跳变），必须分开建模。
 
-- **V2（当前版本）**：完整技能包形态，可直接安装到 WorkBuddy 等支持 `SKILL.md` 的智能体。五大模块全部实现——残值估值、租赁收益、整机/发动机分拆 DCF 估值、五家航司信用评估、单台发动机维护状态估值，测试基线 49 passed。
+- **V2（当前版本）**：完整技能包形态，可直接安装到 WorkBuddy 等支持 `SKILL.md` 的智能体。五大模块全部实现——残值估值、租赁收益、整机/发动机分拆 DCF 估值、五家航司信用评估、单台发动机维护状态估值，测试基线 53 passed。
 - **V1（初版）**：GitHub 代码仓库形态，仅实现残值估值引擎，租赁收益与资产估值模块在设计稿阶段。
 
 ### 目录结构
@@ -25,7 +25,7 @@ A valuation toolkit for aircraft and engine leasing: residual curves, lease retu
 
 ```bash
 cd v2
-python scripts/setup.py    # 创建 .venv、安装依赖、运行全部测试（基线 49 passed）
+python scripts/setup.py    # 创建 .venv、安装依赖、运行全部测试（基线 53 passed）
 python src/engine_residual.py   # 残值曲线
 python src/lease_returns.py     # 租赁收益 IRR / DSCR / MOIC
 python src/asset_valuation.py   # 整机与部件 DCF 估值
@@ -33,7 +33,7 @@ python src/airline_credit.py    # 航司信用评分与 LTV/LRF 调整
 python src/engine_maintenance_valuation.py --config config/trent772b_two_engines.yaml
 ```
 
-最后一项生成双发维护状态估值示例：当前 CMV、货机 run-out、残值和半寿恢复预算。公式与使用边界见 [`v2/docs/发动机维护状态估值.md`](v2/docs/发动机维护状态估值.md)。Excel 报告统一遵循 [`v2/docs/Excel表格输出规范.md`](v2/docs/Excel表格输出规范.md)：紧凑行高、内容适配列宽、水平及垂直居中、自动换行，默认无冻结和无筛选。
+最后一项生成双发维护状态估值示例：当前 CMV、货机 run-out、残值和半寿恢复预算。公式与使用边界见 [`v2/docs/发动机维护状态估值.md`](v2/docs/发动机维护状态估值.md)。带租约项目新增融资租赁还款基准：逐期比较双方本息、尾款和差额，并可复用于其他发动机型号，见 [`v2/docs/融资租赁还款基准与逐期对比.md`](v2/docs/融资租赁还款基准与逐期对比.md)。Excel 报告统一遵循 [`v2/docs/Excel表格输出规范.md`](v2/docs/Excel表格输出规范.md)：紧凑行高、内容适配列宽、水平及垂直居中、自动换行，默认无冻结和无筛选。
 
 WorkBuddy 用户直接上传 `v2/` 目录（或以 `v2/` 打包的 ZIP）安装技能，详见 [`v2/START_HERE.md`](v2/START_HERE.md) 与随包教程。
 
@@ -51,7 +51,7 @@ WorkBuddy 用户直接上传 `v2/` 目录（或以 `v2/` 打包的 ZIP）安装�
 | 信用评估 | 单一打分配置占位 | 五家航司（Ryanair / AirAsiaX / Delta / easyJet / Lufthansa）分项复算、锚点校验、LTV/LRF 信用调整 |
 | 智能体集成 | 无 | SKILL.md 技能定义 + 安装口令 + 一键 setup 脚本 |
 | 报告交付 | CSV 输出 | 四份 Excel 报告 + 独立估值 Word 报告规范（DOCX 交付） |
-| 测试 | 残值引擎测试 | 6 个测试文件、49 项测试基线 |
+| 测试 | 残值引擎测试 | 6 个测试文件、53 项测试基线 |
 
 ### 数据来源与免责
 
@@ -63,14 +63,14 @@ WorkBuddy 用户直接上传 `v2/` 目录（或以 `v2/` 打包的 ZIP）安装�
 
 **aiden Valuation Assistant** is a local-first valuation suite for aircraft and engine leasing. Core design principle: **aircraft = airframe + engines**, whose value dynamics differ fundamentally (airframes depreciate monotonically with age; engines step down at LLP replacement thresholds), so they must be modeled separately.
 
-- **V2 (current)**: a complete, installable skill package for WorkBuddy and other `SKILL.md`-compatible agents. Five modules implemented — residual value, lease returns, split airframe/engine DCF valuation, airline credit assessment, and engine maintenance-adjusted valuation. Test baseline: 49 passed.
+- **V2 (current)**: a complete, installable skill package for WorkBuddy and other `SKILL.md`-compatible agents. Five modules implemented — residual value, lease returns, split airframe/engine DCF valuation, airline credit assessment, and engine maintenance-adjusted valuation. Test baseline: 53 passed.
 - **V1 (legacy)**: the original GitHub codebase with only the residual value engine; lease returns and asset valuation were still design drafts.
 
 ### Quick start (V2)
 
 ```bash
 cd v2
-python scripts/setup.py         # create .venv, install deps, run the full test suite (49 passed)
+python scripts/setup.py         # create .venv, install deps, run the full test suite (53 passed)
 python src/engine_residual.py   # residual curve
 python src/lease_returns.py     # lease returns: IRR / DSCR / MOIC
 python src/asset_valuation.py   # airframe & engine DCF valuation
@@ -78,7 +78,7 @@ python src/airline_credit.py    # airline credit scoring, LTV/LRF adjustments
 python src/engine_maintenance_valuation.py --config config/trent772b_two_engines.yaml
 ```
 
-The final command generates an example two-engine report covering maintenance-adjusted CMV, freighter run-out timing, residual value, and half-life restoration budget.
+The final command generates an example two-engine report covering maintenance-adjusted CMV, freighter run-out timing, residual value, and half-life restoration budget. Lease-attached projects also support period-by-period principal-and-interest comparison against a finance lessor's repayment schedule; the reusable method and acceptance limits are documented in `v2/docs/融资租赁还款基准与逐期对比.md`.
 
 WorkBuddy users can install the skill directly by uploading the `v2/` folder (or a ZIP of it). See [`v2/START_HERE.md`](v2/START_HERE.md) and the bundled tutorial.
 
@@ -96,7 +96,7 @@ WorkBuddy users can install the skill directly by uploading the `v2/` folder (or
 | Credit assessment | Single score placeholder | Five airlines (Ryanair / AirAsiaX / Delta / easyJet / Lufthansa) with line-item re-computation, anchor validation, LTV/LRF credit adjustments |
 | Agent integration | None | SKILL.md definition + install commands + one-shot setup script |
 | Reporting | CSV output | Four Excel reports + independent valuation Word report spec (DOCX delivery) |
-| Tests | Residual engine tests | 6 test files, 49-test baseline |
+| Tests | Residual engine tests | 6 test files, 53-test baseline |
 
 ### Disclaimer
 

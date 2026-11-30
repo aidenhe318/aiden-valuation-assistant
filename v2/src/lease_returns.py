@@ -147,6 +147,37 @@ def build_debt_schedule(
     return pd.DataFrame(rows).set_index("month")
 
 
+def compare_financing_benchmark(
+    debt_schedule: pd.DataFrame,
+    lessor_debt_service: Sequence[float],
+) -> pd.DataFrame:
+    """按相同期次比较我方与融资租赁公司的本息合计。
+
+    两边的 debt_service 均须包含当期本金、利息及期末尾款，不含手续费、
+    印花税或其他税费。差额为我方减融资租赁公司；函数不拆分比较本金和
+    利息，也不按不同日历日期强行匹配，因此可复用于不同发动机和租约。
+    """
+    if "debt_service" not in debt_schedule.columns:
+        raise ValueError("我方摊还表必须包含 debt_service 列")
+    benchmark = np.asarray(lessor_debt_service, dtype=float)
+    if benchmark.ndim != 1 or len(benchmark) != len(debt_schedule):
+        raise ValueError("融资租赁公司基准与我方测算必须期次一致")
+    if not np.isfinite(benchmark).all():
+        raise ValueError("融资租赁公司本息必须为有限数值")
+    if (benchmark < 0.0).any():
+        raise ValueError("融资租赁公司本息不能为负")
+
+    result = debt_schedule[["debt_service"]].copy().rename(
+        columns={"debt_service": "our_debt_service"}
+    )
+    result["lessor_debt_service"] = benchmark
+    result["difference_our_lessor"] = (
+        result["our_debt_service"] - result["lessor_debt_service"]
+    )
+    result["cumulative_difference"] = result["difference_our_lessor"].cumsum()
+    return result
+
+
 def monthly_xirr(cash_flows: Sequence[float], periods_per_year: int = 12) -> float:
     """由等间隔月度现金流计算年化 XIRR。
 
