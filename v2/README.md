@@ -12,7 +12,7 @@
 | `src/airline_credit.py` | 五家航司信用评分、锚点校验与 LTV／LRF 信用调整 |
 | `src/engine_maintenance_valuation.py` | 单台发动机维护状态 CMV、货机 run-out、残值、半寿恢复预算和 Excel 报告 |
 
-模型规格和校验口径见 `MODEL_SPEC.md`，技能执行规则见 `SKILL.md`，维护状态估值公式与边界见 `docs/发动机维护状态估值.md`。融资租赁公司正式还款计划可作为带租约项目的初步可接受基准，逐期对比口径、税盾与其他发动机复用方法见 [`docs/融资租赁还款基准与逐期对比.md`](docs/融资租赁还款基准与逐期对比.md)。全部 Excel 测算和报告遵循 [`docs/Excel表格输出规范.md`](docs/Excel表格输出规范.md)，统一格式实现为 `src/excel_style.py`。
+模型规格和校验口径见 `MODEL_SPEC.md`，技能执行规则见 `SKILL.md`，维护状态估值公式与边界见 `docs/发动机维护状态估值.md`。融资租赁公司正式还款计划可作为带租约项目的初步可接受基准，逐期对比口径、税盾与其他发动机复用方法见 [`docs/融资租赁还款基准与逐期对比.md`](docs/融资租赁还款基准与逐期对比.md)。当前无租约发动机使用 [`docs/无租约发动机三情景估值.md`](docs/无租约发动机三情景估值.md)，统一分析当前 CMV、run-out 及附加假设租约三种互斥方案。全部 Excel 测算和报告遵循 [`docs/Excel表格输出规范.md`](docs/Excel表格输出规范.md)，统一格式实现为 `src/excel_style.py`。
 
 ## WorkBuddy 最简安装
 
