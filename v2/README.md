@@ -7,12 +7,13 @@
 | 文件 | 功能 |
 |---|---|
 | `src/engine_residual.py` | 逐月三情景残值曲线、机体折旧与发动机 LLP／维修状态调整 |
-| `src/lease_returns.py` | 租金、债务摊还、CFADS、DSCR、Equity IRR、MOIC、融资租赁还款基准逐期本息对比和收益报告 |
+| `src/lease_returns.py` | 租金、债务摊还、CFADS、DSCR、Equity IRR、MOIC、相同频率融资租赁本息对比和收益报告 |
+| `src/lease_financing.py` | 实际日期 XIRR／XNPV、单次放款前杂费及摊销、我方月度与融资方季度混合频率本息对比 |
 | `src/asset_valuation.py` | 整机无杠杆 DCF、机体／发动机分摊、维护调整和敏感性矩阵 |
 | `src/airline_credit.py` | 五家航司信用评分、锚点校验与 LTV／LRF 信用调整 |
 | `src/engine_maintenance_valuation.py` | 单台发动机维护状态 CMV、货机 run-out、残值、半寿恢复预算和 Excel 报告 |
 
-模型规格和校验口径见 `MODEL_SPEC.md`，技能执行规则见 `SKILL.md`，维护状态估值公式与边界见 `docs/发动机维护状态估值.md`。融资租赁公司正式还款计划可作为带租约项目的初步可接受基准，逐期对比口径、税盾与其他发动机复用方法见 [`docs/融资租赁还款基准与逐期对比.md`](docs/融资租赁还款基准与逐期对比.md)。当前无租约发动机使用 [`docs/无租约发动机三情景估值.md`](docs/无租约发动机三情景估值.md)，统一分析当前 CMV、run-out 及附加假设租约三种互斥方案。全部 Excel 测算和报告遵循 [`docs/Excel表格输出规范.md`](docs/Excel表格输出规范.md)，统一格式实现为 `src/excel_style.py`。
+模型规格和校验口径见 `MODEL_SPEC.md`，技能执行规则见 `SKILL.md`，维护状态估值公式与边界见 `docs/发动机维护状态估值.md`。带租约放款项目完整执行 [`docs/带租约发动机放款测算.md`](docs/带租约发动机放款测算.md)，覆盖独立价值、带租约 DCF、融资现金流、实际日期 XIRR、单次杂费、期末 ballon、残值和回测。融资租赁公司正式还款计划可作为初步可接受基准，相同频率与混合频率对比口径见 [`docs/融资租赁还款基准与逐期对比.md`](docs/融资租赁还款基准与逐期对比.md)。公开仓库附全部使用虚构参数的 [`Excel 示例`](examples/engine_lease_financing_demo.xlsx)。当前无租约发动机使用 [`docs/无租约发动机三情景估值.md`](docs/无租约发动机三情景估值.md)，统一分析当前 CMV、run-out 及附加假设租约三种互斥方案。全部 Excel 测算和报告遵循 [`docs/Excel表格输出规范.md`](docs/Excel表格输出规范.md)，统一格式实现为 `src/excel_style.py`。
 
 ## WorkBuddy 最简安装
 
@@ -23,7 +24,7 @@
    python scripts/setup.py
    ```
 
-3. 脚本会在技能目录内创建 `.venv`、安装依赖并运行全量测试。当前基线为 **53 passed**。
+3. 脚本会在技能目录内创建 `.venv`、安装依赖并运行全量测试。当前基线为 **60 passed**。
 4. 新建对话，输入：`用 aiden估值助手运行完整测算`。
 
 更详细的两种安装方式、安装口令和故障排查见随包《aiden估值助手_WorkBuddy安装与使用教程.docx》及 `START_HERE.md`。

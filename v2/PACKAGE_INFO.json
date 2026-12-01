@@ -5,7 +5,7 @@
   "source_commit": "369fd1ac30bc7f3f842cda54c931df126f950442",
   "package_date": "2026-11-30",
   "python_requirement": "3.10+",
-  "test_baseline": "53 passed",
+  "test_baseline": "60 passed",
   "setup_command": "python scripts/setup.py",
   "entry_point": "SKILL.md",
   "github_required": false
